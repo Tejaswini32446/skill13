@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Systemd Service File for Spring Boot Backend
+#  File location: /etc/systemd/system/employee-app.service
+#
+#  Install with:
+#    sudo cp employee-app.service /etc/systemd/system/
+#    sudo systemctl daemon-reload
+#    sudo systemctl enable employee-app
+#    sudo systemctl start employee-app
+# ─────────────────────────────────────────────────────────────────────────────
+
+[Unit]
+Description=Employee Management Spring Boot Application
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu                                          # ← Change to your OS user
+Group=ubuntu
+WorkingDirectory=/opt/employee-app
+
+# ── JAR path ────────────────────────────────────────────────────
+ExecStart=/usr/bin/java \
+  -Xms256m -Xmx512m \
+  -jar /opt/employee-app/employee-management.jar \
+  --spring.profiles.active=production
+
+# ── Environment variables (production) ──────────────────────────
+Environment="PORT=8080"
+Environment="DB_HOST=localhost"
+Environment="DB_PORT=3306"
+Environment="DB_NAME=employeedb"
+# IMPORTANT: Set these securely (or use EnvironmentFile below)
+# Environment="DB_USERNAME=your_db_user"
+# Environment="DB_PASSWORD=your_db_password"
+
+# ── Secure credentials via env file ─────────────────────────────
+# EnvironmentFile=/opt/employee-app/.env
+
+# ── Process management ──────────────────────────────────────────
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=employee-app
+
+[Install]
+WantedBy=multi-user.target
